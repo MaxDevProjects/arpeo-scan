@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+        Aucune autorisation : le module ne peut ni aller sur Internet, ni ouvrir les fichiers du téléphone. Il ne voit que
+        les images qu'on lui confie. C'est aussi ce qui permet à Android de ne pas lui donner d'icône.
+    -->
+    <uses-permission tools:node="removeAll" />
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:description="@string/app_description"
+        android:hasFragileUserData="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:largeHeap="true"
+        android:supportsRtl="true"
+        tools:targetApi="31">
+
+        <!-- Ouvert à toute application : voir docs/PROTOCOLE.md -->
+        <service
+            android:name=".ScanService"
+            android:exported="true"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="com.clowerstudio.arpeoscan.action.READ" />
+            </intent-filter>
+            <meta-data
+                android:name="com.clowerstudio.arpeoscan.protocol"
+                android:value="1" />
+        </service>
+
+        <!-- Les statistiques d'usage d'ONNX Runtime : il n'y en a pas ici -->
+        <provider
+            android:name="ai.onnxruntime.TelemetryInitializer"
+            android:authorities="${applicationId}.onnxruntime_telemetry_initializer"
+            tools:node="remove" />
+    </application>
+</manifest>

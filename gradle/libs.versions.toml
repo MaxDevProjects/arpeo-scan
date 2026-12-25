@@ -1,0 +1,21 @@
+[versions]
+agp = "9.5.3"
+kotlin = "2.4.21"
+opencv = "4.14.0"
+bytedeco = "1.5.14"
+onnxruntime = "1.32.0"
+junit = "4.13.2"
+
+[libraries]
+opencv-android = { module = "org.opencv:opencv", version.ref = "opencv" }
+opencv-desktop = { module = "org.bytedeco:opencv", version = "4.14.0-1.5.14" }
+openblas-desktop = { module = "org.bytedeco:openblas", version = "0.3.34-1.5.14" }
+javacpp-desktop = { module = "org.bytedeco:javacpp", version.ref = "bytedeco" }
+onnxruntime-android = { module = "com.microsoft.onnxruntime:onnxruntime-android", version.ref = "onnxruntime" }
+onnxruntime-desktop = { module = "com.microsoft.onnxruntime:onnxruntime", version.ref = "onnxruntime" }
+json = { module = "org.json:json", version = "20261213" }
+junit = { module = "junit:junit", version.ref = "junit" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

@@ -1,0 +1,5 @@
+fonts/
+exemples/
+*.pt
+look.png
+__pycache__/
