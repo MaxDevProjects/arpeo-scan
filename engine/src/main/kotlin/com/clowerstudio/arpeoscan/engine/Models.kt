@@ -35,6 +35,8 @@ private fun openSession(models: ModelSource, name: String, threads: Int): OrtSes
         options.setIntraOpNumThreads(threads)
         // Par défaut, les fils tournent à vide en attendant leur tour : autant de chaleur et de batterie pour rien
         options.addConfigEntry("session.intra_op.allow_spinning", "0")
+        // Sur les processeurs ARM dotés de SME, ces calculs-là faussent les réseaux en entiers 8 bits (onnxruntime 1.32.0)
+        options.addConfigEntry("mlas.disable_kleidiai", "1")
         ortEnvironment.createSession(models.open(name), options)
     }
 
