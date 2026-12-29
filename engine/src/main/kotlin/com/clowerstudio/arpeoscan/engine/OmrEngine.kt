@@ -63,10 +63,12 @@ class OmrEngine(private val models: ModelSource, private val threads: Int) : Aut
 
     /**
      * Lit une page. [bgr] est une image OpenCV 8 bits à 3 canaux ; elle n'est pas modifiée.
+     * [asNotation] : n'y chercher que des portées, même si elle semble montrer des tablatures.
      * [checkCancelled] est appelé souvent et peut lancer une exception pour arrêter.
      */
     fun readPage(
         bgr: Mat,
+        asNotation: Boolean = false,
         checkCancelled: () -> Unit = {},
         progress: (OmrStep, Double) -> Unit = { _, _ -> },
     ): PageResult {
@@ -79,7 +81,7 @@ class OmrEngine(private val models: ModelSource, private val threads: Int) : Aut
         val pageToInput = { p: Pt -> Pt(p.x / scaleX + cropped.left, p.y / scaleY + cropped.top) }
 
         progress(OmrStep.SEGMENTATION, 0.0)
-        val tablature = TabPage.read(resized, tabReader.value, checkCancelled)
+        val tablature = if (asNotation) null else TabPage.read(resized, tabReader.value, checkCancelled)
         val page = tablature?.withoutTabs ?: resized
         val gray = applyClahe(page)
         if (page !== resized) page.release()
@@ -153,9 +155,10 @@ class OmrEngine(private val models: ModelSource, private val threads: Int) : Aut
     }
 
     companion object {
-        /** Réunit les pages, dans l'ordre : une tablature si la plupart des pages en sont. */
+        /** Réunit les pages, dans l'ordre : une tablature si la plupart des pages en sont. À égalité, les lignes les départagent. */
         fun assemble(pages: List<PageResult>): ReadScore {
-            val isTablature = pages.count { it.isTablature } * 2 >= pages.size
+            val (tabs, others) = pages.partition { it.isTablature }
+            val isTablature = if (tabs.size != others.size) tabs.size > others.size else tabs.sumOf { it.systemCount } > others.sumOf { it.systemCount }
             val parts = (if (isTablature) pages.filter { it.isTablature } else pages).map { it.parts }.filter { it.isNotEmpty() }
             val musicXml = if (isTablature && parts.isEmpty()) null else writeScore(parts)
             return ReadScore(isTablature, musicXml, pages, pages.map { it.notes() })

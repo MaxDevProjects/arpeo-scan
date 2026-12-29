@@ -19,13 +19,17 @@ internal class TabPage private constructor(val tabs: List<ReadTab>, val withoutT
         /** Moins de notes que ça sur une page, et ce ne sont sans doute pas des tablatures. */
         private const val MIN_EVENTS = 4
 
+        /** Voir [LineFinder.ruledBetween] : 0,11 au plus sur 125 pages de tablatures, 0,36 au moins sur des portées empilées. */
+        private const val MAX_RULED = 0.25
+
         /** Renvoie null si la page [bgr] n'a pas de tablature. */
         fun read(bgr: Mat, reader: TabReader, checkCancelled: () -> Unit): TabPage? {
             val gray = Mat()
             Imgproc.cvtColor(bgr, gray, Imgproc.COLOR_BGR2GRAY)
             try {
                 val finder = LineFinder(gray)
-                val sixes = ofSameSize(withLarge(finder.find(6), gray))
+                // De loin, plusieurs portées l'une sous l'autre ressemblent à une seule tablature, aux lignes très écartées
+                val sixes = ofSameSize(withLarge(finder.find(6), gray).filter { finder.ruledBetween(it) < MAX_RULED })
                 if (sixes.isEmpty()) return null
                 val fives = finder.find(5).filter { staff -> sixes.none(staff::overlaps) }
                 val rows = InkRows(gray)
@@ -36,6 +40,8 @@ internal class TabPage private constructor(val tabs: List<ReadTab>, val withoutT
                 }.filter { it.system.events.isNotEmpty() }
                 if (tabs.sumOf { it.system.events.size } < MIN_EVENTS) return null
                 val above = tabs.map { tab -> fives.filter { isAbove(it, tab.lines) }.minByOrNull { tab.lines.top(tab.lines.middle) - it.top(tab.lines.middle) } }
+                // Des portées sans tablature en dessous : c'est de la musique ordinaire, où autre chose a passé pour une tablature
+                if ((fives - above.filterNotNull().toSet()).size > tabs.size) return null
                 if (above.count { it != null } * 2 < tabs.size) return TabPage(tabs, null)
                 return TabPage(tabs, erase(bgr, rows, tabs, above, fives))
             } finally {

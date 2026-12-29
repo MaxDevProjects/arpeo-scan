@@ -52,10 +52,11 @@ class ScanService : Service() {
         val data = message.data.apply { classLoader = ParcelFileDescriptor::class.java.classLoader }
         val request = Request(message.arg1, client, data.files(Protocol.PAGES), data.files(Protocol.RESULT).firstOrNull())
         val evenWithStaves = data.getBoolean(Protocol.EVEN_WITH_STAVES)
+        val asNotation = data.getBoolean(Protocol.AS_NOTATION)
         requests += request
         worker.execute {
             val answer = try {
-                Protocol.DONE to answer(what, request, evenWithStaves)
+                Protocol.DONE to answer(what, request, evenWithStaves, asNotation)
             } catch (_: CancellationException) {
                 failure(Protocol.CANCELLED)
             } catch (e: NoStaffException) {
@@ -73,7 +74,7 @@ class ScanService : Service() {
         }
     }
 
-    private fun answer(what: Int, request: Request, evenWithStaves: Boolean): Bundle {
+    private fun answer(what: Int, request: Request, evenWithStaves: Boolean, asNotation: Boolean): Bundle {
         request.checkCancelled()
         require(request.pages.isNotEmpty()) { "aucune image reçue" }
         val answer = Bundle()
@@ -84,7 +85,7 @@ class ScanService : Service() {
                 if (text != null) write(request, text)
             }
             Protocol.FIND_STAVES -> answer.putBoolean(Protocol.HAS_STAVES, reader.hasStaves(request.pages.first(), request::checkCancelled))
-            Protocol.READ_MUSIC -> write(request, reader.readMusic(request.pages, request::checkCancelled) { page, step, done ->
+            Protocol.READ_MUSIC -> write(request, reader.readMusic(request.pages, asNotation, request::checkCancelled) { page, step, done ->
                 send(request, Protocol.PROGRESS, Bundle().apply {
                     putInt(Protocol.PAGE, page)
                     putString(Protocol.STEP, step.name)

@@ -59,7 +59,7 @@ Le code source exact du scan, avec ses scripts de compilation, pour chaque versi
 
 | Arp'n'go | Arpéo Scan |
 | --- | --- |
-| 2.29.0 | [`2004c8c`](https://github.com/MaxDevProjects/arpeo-scan/tree/2004c8c4234475fb43b277b6f66d1dfee10eb6ff) |
+| 2.29.0 à 2.31.0 | [`2004c8c`](https://github.com/MaxDevProjects/arpeo-scan/tree/2004c8c4234475fb43b277b6f66d1dfee10eb6ff) |
 | 2.10 à 2.28 | [`v1.0.0`](https://github.com/MaxDevProjects/arpeo-scan/tree/v1.0.0), une application à part |
 
 Les réseaux allégés que l'application télécharge (`build/models`, faits par `./gradlew shrinkModels`) sont dans [donnees](donnees). Pour en changer : pousser les nouveaux, puis mettre dans `ScanData.kt` ce commit, leurs tailles et leurs empreintes.

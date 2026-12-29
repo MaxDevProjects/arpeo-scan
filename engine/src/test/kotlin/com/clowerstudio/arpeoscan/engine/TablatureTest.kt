@@ -2,6 +2,7 @@ package com.clowerstudio.arpeoscan.engine
 
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -43,5 +44,31 @@ class TablatureTest {
         val json = JSONObject(ReadingJson.of(reading, listOf(2)))
         assertTrue(json.isNull("musicXml"))
         assertEquals(2, json.getJSONArray("pages").getJSONObject(0).getInt("page"))
+    }
+
+    private fun readPage(resource: String, asNotation: Boolean = false): PageResult =
+        Desktop.engine().use { it.readPage(Desktop.image(File(checkNotNull(javaClass.getResource("/$resource")).toURI()).path), asNotation) }
+
+    /** De loin, les portées de cette photo se suivent aussi régulièrement que six cordes. */
+    @Test
+    fun `des portées empilées ne sont pas une tablature`() {
+        val page = readPage("exercice-photo.jpg")
+        assertFalse(page.isTablature)
+        assertTrue(page.systemCount >= 5)
+    }
+
+    @Test
+    fun `une tablature se relit en partition si on le demande`() {
+        val asked = readPage("au-clair-de-la-lune-tablature.png", asNotation = true)
+        assertFalse(asked.isTablature)
+        assertFalse(OmrEngine.assemble(listOf(asked)).isTablature)
+    }
+
+    @Test
+    fun `une page mal comprise ne change pas les autres`() {
+        val tab = readPage("au-clair-de-la-lune-tablature.png")
+        val score = readPage("exercice-photo.jpg")
+        assertFalse(OmrEngine.assemble(listOf(score, tab)).isTablature)
+        assertTrue(OmrEngine.assemble(listOf(tab, score, tab)).isTablature)
     }
 }

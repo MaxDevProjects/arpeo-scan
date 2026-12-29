@@ -54,7 +54,8 @@ Dans `data` :
 
 - `pages` : liste de `ParcelFileDescriptor` ouverts en lecture, un par image (JPEG, PNG, WebP) ;
 - `result` : liste d'un seul `ParcelFileDescriptor` ouvert en écriture sur un fichier vide, où le module écrit son résultat en JSON (UTF-8) ;
-- `evenWithStaves` (booléen, pour `READ_TEXT`) : lire le texte même si la page montre une portée.
+- `evenWithStaves` (booléen, pour `READ_TEXT`) : lire le texte même si la page montre une portée ;
+- `asNotation` (booléen, pour `READ_MUSIC`) : ne chercher que des portées, même si une page semble montrer une tablature.
 
 ## Recevoir
 
@@ -90,7 +91,7 @@ Une place par caractère de `text` : bord gauche, bord droit, hauteur de la lign
 }
 ```
 
-- `isTablature` : la plupart des pages sont des tablatures. `musicXml` n'est alors que la portée imprimée au-dessus, ou `null` s'il n'y en a pas.
+- `isTablature` : la plupart des pages sont des tablatures (à égalité, la plupart des lignes). `musicXml` n'est alors que la portée imprimée au-dessus, ou `null` s'il n'y en a pas.
 - `pages` : les pages lues ; celles qui n'avaient pas de portée n'y sont pas. `page` est leur rang parmi les images reçues.
 - `notes` : x, y, 1 si la note est sur la portée du bas (0 sinon), et le rang de sa mesure dans `musicXml` (-1 si elle n'y est pas).
 - `frets`, pour une tablature : x, y, rang de la ligne dans `tablature`, rang de l'accord dans ses `events`.

@@ -81,6 +81,17 @@ internal class LineFinder(gray: Mat) {
         return found.sortedBy { it.top(it.middle) }
     }
 
+    /** La part des espaces entre les lignes de [staff] où passe encore une autre ligne : une tablature n'y a que des chiffres. */
+    fun ruledBetween(staff: RuledLines): Double {
+        val seen = profiles.indices.map { it to it * STRIP + STRIP / 2.0 }.filter { (_, x) -> x in staff.left..staff.right }.flatMap { (strip, x) ->
+            (0 until staff.count - 1).map { line ->
+                val y = staff.top(x) + line * staff.spacing(x)
+                ((y + 0.15 * staff.spacing).roundToInt()..(y + 0.85 * staff.spacing).roundToInt()).any { profiles[strip].getOrElse(it) { 0f } > 0.7f }
+            }
+        }
+        return if (seen.isEmpty()) 0.0 else seen.count { it }.toDouble() / seen.size
+    }
+
     /** Ne garde que les traits horizontaux et fins de la page, tirets compris. */
     private fun keepLines(ink: Mat) {
         fun kernel(width: Double, height: Double) = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, Size(width, height))

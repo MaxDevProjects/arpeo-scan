@@ -17,6 +17,9 @@ internal object Protocol {
     /** Lire le texte même si la page montre une portée. */
     const val EVEN_WITH_STAVES = "evenWithStaves"
 
+    /** Lire les pages comme des portées, même si elles semblent montrer des tablatures. */
+    const val AS_NOTATION = "asNotation"
+
     // --- Réponses
     const val PROGRESS = 10
     const val DONE = 11

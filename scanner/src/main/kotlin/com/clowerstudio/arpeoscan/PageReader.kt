@@ -44,8 +44,8 @@ internal class PageReader(folder: File) : AutoCloseable {
         return OmrEngine(models, THREADS).use { engine -> use(page) { engine.hasStaves(it, checkCancelled) } }
     }
 
-    /** La musique de [pages] en JSON. @throws NoStaffException si aucune n'en montre. */
-    fun readMusic(pages: List<ParcelFileDescriptor>, checkCancelled: () -> Unit, progress: (page: Int, step: OmrStep, done: Double) -> Unit): String {
+    /** La musique de [pages] en JSON. [asNotation] : elles ne montrent pas de tablature, quoi qu'il semble. @throws NoStaffException si aucune n'en montre. */
+    fun readMusic(pages: List<ParcelFileDescriptor>, asNotation: Boolean, checkCancelled: () -> Unit, progress: (page: Int, step: OmrStep, done: Double) -> Unit): String {
         close()
         val results = ArrayList<PageResult>()
         val read = ArrayList<Int>()
@@ -53,7 +53,7 @@ internal class PageReader(folder: File) : AutoCloseable {
             pages.forEachIndexed { index, page ->
                 checkCancelled()
                 try {
-                    results += use(page) { image -> engine.readPage(image, checkCancelled) { step, done -> progress(index, step, done) } }
+                    results += use(page) { image -> engine.readPage(image, asNotation, checkCancelled) { step, done -> progress(index, step, done) } }
                     read += index
                 } catch (_: NoStaffException) {
                     // Une couverture ou une page de texte
