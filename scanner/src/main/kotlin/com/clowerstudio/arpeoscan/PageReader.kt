@@ -1,6 +1,5 @@
 package com.clowerstudio.arpeoscan
 
-import android.content.res.AssetManager
 import android.os.ParcelFileDescriptor
 import com.clowerstudio.arpeoscan.engine.ModelSource
 import com.clowerstudio.arpeoscan.engine.NoStaffException
@@ -14,22 +13,21 @@ import org.opencv.android.OpenCVLoader
 import org.opencv.core.Mat
 import org.opencv.core.MatOfByte
 import org.opencv.imgcodecs.Imgcodecs
+import java.io.File
 import java.io.FileInputStream
 import java.io.IOException
+import java.nio.MappedByteBuffer
 import java.nio.channels.FileChannel
 
-/** Lit les réseaux directement dans l'APK, où ils ne sont pas compressés. */
-private class AssetModels(private val assets: AssetManager) : ModelSource {
-    override fun open(name: String) = assets.openFd(name).use { asset ->
-        FileInputStream(asset.fileDescriptor).use {
-            it.channel.map(FileChannel.MapMode.READ_ONLY, asset.startOffset, asset.length)
-        }
-    }
+/** Projette en mémoire les réseaux téléchargés par [ScanData]. */
+private class DownloadedModels(private val folder: File) : ModelSource {
+    override fun open(name: String): MappedByteBuffer =
+        FileInputStream(File(folder, name)).use { it.channel.map(FileChannel.MapMode.READ_ONLY, 0, it.channel.size()) }
 }
 
 /** Répond aux trois demandes du protocole. Ne sert qu'à un fil d'exécution à la fois. */
-internal class PageReader(assets: AssetManager) : AutoCloseable {
-    private val models = AssetModels(assets)
+internal class PageReader(folder: File) : AutoCloseable {
+    private val models = DownloadedModels(folder)
 
     /** Gardé d'une page à l'autre d'une même feuille, puis fermé pour laisser sa mémoire aux portées. */
     private var text: TextReader? = null

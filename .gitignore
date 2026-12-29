@@ -11,4 +11,3 @@ local.properties
 *.p12
 *.jks
 *.keystore
-SIGNING_*

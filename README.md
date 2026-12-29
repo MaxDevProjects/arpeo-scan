@@ -1,18 +1,14 @@
 # Arpéo Scan
 
-Le module qui lit les partitions photographiées pour l'application **Arpéo**. C'est une application Android sans icône ni écran : une autre application lui confie des images, il rend ce qu'il y voit.
+Le module qui lit les partitions photographiées pour l'application **Arp'n'go** (Arpéo à ses débuts). C'est une bibliothèque Android : l'application lui confie des images, il rend ce qu'il y voit.
 
 - **Partitions** de piano imprimées, en photo ou scannées : rendues en MusicXML.
 - **Tablatures** de guitare à six cordes : les cases, les barres, les reprises et les hampes.
 - **Texte** : chaque lettre d'une feuille d'accords, à sa place sur la page.
 
-Tout se passe sur le téléphone. Le module ne demande **aucune autorisation** : il n'a pas accès à Internet, ni aux fichiers du téléphone, et ne voit que les images qu'on lui confie.
+Tout se passe sur le téléphone : **aucune image n'est envoyée**. Internet ne sert qu'à télécharger les réseaux de neurones, une seule fois.
 
-C'est un logiciel libre, sous licence [AGPL-3.0](LICENSE) avec la [« homr app permission »](LICENSE_EXCEPTION.md). Toute application peut s'en servir : [docs/PROTOCOLE.md](docs/PROTOCOLE.md) décrit les messages à échanger.
-
-## Installer
-
-Arpéo propose elle-même d'installer le module. Il se trouve aussi dans les [versions publiées](https://github.com/MaxDevProjects/arpeo-scan/releases). Il faut Android 8 ou plus et un processeur 64 bits (arm64-v8a). Une fois installé, il n'apparaît que dans la liste des applications des réglages d'Android, d'où il peut être désinstallé.
+C'est un logiciel libre, sous licence [AGPL-3.0](LICENSE) avec la [« homr app permission »](LICENSE_EXCEPTION.md). [docs/PROTOCOLE.md](docs/PROTOCOLE.md) explique comment s'en servir.
 
 ## Limites
 
@@ -25,7 +21,7 @@ Arpéo propose elle-même d'installer le module. Il se trouve aussi dans les [ve
 | Dossier | Rôle |
 | --- | --- |
 | `engine` | Le moteur de lecture, en Kotlin pur : il fonctionne aussi sur un ordinateur, ce qui permet de le tester. |
-| `app` | L'application Android : un seul service, qui reçoit les images et rend les résultats. |
+| `scanner` | La bibliothèque Android : un service qui reçoit les images et rend les résultats, et de quoi télécharger les réseaux. |
 | `buildSrc` | L'allègement des réseaux, à la compilation. |
 | `tools/tablature` | De quoi entraîner le réseau qui lit les tablatures. |
 
@@ -48,27 +44,20 @@ Le texte passe par deux réseaux de [PaddleOCR](https://github.com/PaddlePaddle/
 Il faut un JDK 17 ou plus et le SDK Android (`ANDROID_HOME`).
 
 ```sh
-./gradlew :app:assembleDebug   # APK de développement, installable à côté de la version finale
-./gradlew :engine:test
+./gradlew :scanner:assembleRelease   # la bibliothèque, dans scanner/build/outputs/aar
+./gradlew :scanner:testDebugUnitTest :engine:test
 ./gradlew :engine:readScore --args="page1.jpg page2.jpg sortie.musicxml"   # lire des images sur l'ordinateur
 ```
 
-Les réseaux de neurones (environ 205 Mo) ne sont pas dans le dépôt : la première compilation les télécharge depuis les versions publiées de homr et de [RapidOCR](https://github.com/RapidAI/RapidOCR) et vérifie leur empreinte SHA-256. Elle range ensuite leurs poids sur 16 bits au lieu de 32 (`buildSrc/…/HalfPrecision.kt`), ce qui allège l'APK d'un tiers. Sur 42 essais, soit plusieurs milliers de notes, la lecture est aussi bonne : une note de mieux, une de moins.
+Les réseaux de neurones (environ 205 Mo) ne sont pas dans le dépôt : la première compilation les télécharge depuis les versions publiées de homr et de [RapidOCR](https://github.com/RapidAI/RapidOCR) et vérifie leur empreinte SHA-256. Elle range ensuite leurs poids sur 16 bits au lieu de 32 (`buildSrc/…/HalfPrecision.kt`), ce qui les allège de moitié. Sur 42 essais, soit plusieurs milliers de notes, la lecture est aussi bonne : une note de mieux, une de moins.
 
-Les tests emploient OpenCV pour ordinateur, sous Linux x86-64 ; il faut le paquet `libgtk2.0-0` (ou `libgtk2.0-0t64`). Pour un émulateur x86-64, ajouter `-Pemulateur`.
+Les tests emploient OpenCV pour ordinateur, sous Linux x86-64 ; il faut le paquet `libgtk2.0-0` (ou `libgtk2.0-0t64`).
 
-### Signature
+### Publier
 
-La clé n'est jamais dans le dépôt. La compilation finale la lit dans l'environnement :
+Chaque version d'Arp'n'go distribuée correspond à une étiquette de ce dépôt, qui contient tout le code du module et ses scripts de compilation : la 2.29.0 emploie `v2.0.0`.
 
-```sh
-export SIGNING_STORE_FILE=/chemin/vers/release.p12
-export SIGNING_STORE_PASSWORD=...
-export SIGNING_KEY_ALIAS=...
-./gradlew :app:assembleRelease
-```
-
-Arpéo ne confie ses images qu'à un module signé avec la même clé qu'elle.
+Les réseaux allégés que l'application télécharge (`build/models`, faits par `./gradlew shrinkModels`) sont sous l'étiquette `donnees-1`, à part du code pour ne pas l'alourdir. Un nouveau jeu demande une nouvelle étiquette, et de nouvelles tailles et empreintes dans `ScanData.kt`.
 
 ## Licences
 
@@ -78,7 +67,7 @@ Uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0.
 
 homr s'appuie lui-même sur [oemer](https://github.com/BreezeWhite/oemer) (MIT) et [Polyphonic-TrOMR](https://github.com/NetEase/Polyphonic-TrOMR) (Apache-2.0).
 
-**Modèles de lecture des partitions** : homr model weights by the homr contributors, https://github.com/liebharc/homr, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (voir [LICENSE_WEIGHTS.md](LICENSE_WEIGHTS.md)). Modification : poids rangés sur 16 bits au lieu de 32 ; les modèles modifiés, dans l'APK, restent sous la même licence. Données d'entraînement déclarées par homr : DeepScoresV2 (CC BY 4.0), OpenScore Lieder et StringQuartets (CC0), GrandStaff, PDMX (CC BY 4.0), homr-photo-pages par slobaspeed (CC BY-SA 4.0).
+**Modèles de lecture des partitions** : homr model weights by the homr contributors, https://github.com/liebharc/homr, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (voir [LICENSE_WEIGHTS.md](LICENSE_WEIGHTS.md)). Modification : poids rangés sur 16 bits au lieu de 32 ; les modèles modifiés, sous l'étiquette `donnees-1`, restent sous la même licence. Données d'entraînement déclarées par homr : DeepScoresV2 (CC BY 4.0), OpenScore Lieder et StringQuartets (CC0), GrandStaff, PDMX (CC BY 4.0), homr-photo-pages par slobaspeed (CC BY-SA 4.0).
 
 **Modèles de lecture du texte** : PP-OCRv6, par PaddleOCR (Baidu), convertis par [RapidOCR](https://github.com/RapidAI/RapidOCR), Apache-2.0. Modification : poids rangés sur 16 bits.
 

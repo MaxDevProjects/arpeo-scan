@@ -15,7 +15,7 @@ import com.clowerstudio.arpeoscan.engine.NoStaffException
 import java.util.concurrent.CancellationException
 import java.util.concurrent.Executors
 
-/** Le seul point d'entrée du module : une application s'y relie, lui confie des images, et reçoit ce qu'elles contiennent. */
+/** Le point d'entrée de la lecture : l'application s'y relie, lui confie des images, et reçoit ce qu'elles contiennent. */
 class ScanService : Service() {
     /** Une lecture demandée : elle attend son tour, une seule à la fois. */
     private class Request(val id: Int, val client: Messenger, val pages: List<ParcelFileDescriptor>, val result: ParcelFileDescriptor?) {
@@ -30,7 +30,7 @@ class ScanService : Service() {
     }
 
     private val worker = Executors.newSingleThreadExecutor { Thread(it, "lecture") }
-    private val reader by lazy { PageReader(assets) }
+    private val reader by lazy { PageReader(ScanData.folder(this)) }
 
     /** Les demandes en attente ou en cours ; seul le fil principal y touche. */
     private val requests = ArrayList<Request>()

@@ -3,7 +3,7 @@ import java.security.MessageDigest
 import java.util.zip.ZipInputStream
 
 plugins {
-    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.android.library) apply false
     alias(libs.plugins.kotlin.jvm) apply false
 }
 
@@ -70,7 +70,7 @@ tasks.register<DownloadModels>("downloadModels") {
     )
 }
 
-/** Ce que l'APK emporte vraiment : les mêmes réseaux, deux fois plus légers. */
+/** Ce que l'on télécharge vraiment : les mêmes réseaux, deux fois plus légers. */
 abstract class ShrinkModels : DefaultTask() {
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.NAME_ONLY)
@@ -92,6 +92,9 @@ tasks.register<ShrinkModels>("shrinkModels") {
 }
 
 subprojects {
+    // Le nom sous lequel une application qui inclut ce dépôt demande ses bibliothèques
+    group = "com.clowerstudio.arpeoscan"
+
     // Les rapports HTML portent le nom des tests, accents compris, que tous les systèmes n'acceptent pas
     tasks.withType<Test>().configureEach { reports.html.required = false }
 }

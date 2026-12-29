@@ -1,28 +1,43 @@
-# Se servir d'Arpéo Scan depuis une autre application
+# Se servir d'Arpéo Scan dans une application
 
-Le module est un service Android lié (*bound service*). Les échanges passent par des `Messenger` : aucune bibliothèque n'est nécessaire.
+Le module est une bibliothèque Android. Sa lecture est un service lié (*bound service*), et tout s'échange par des `Messenger`.
+
+## L'inclure
+
+Le dépôt s'inclut tel quel dans une autre compilation Gradle, par exemple comme sous-module Git :
+
+```kotlin
+// settings.gradle.kts
+includeBuild("arpeo-scan")
+
+// build.gradle.kts de l'application
+implementation("com.clowerstudio.arpeoscan:scanner")
+```
+
+L'application choisit les processeurs visés (`ndk.abiFilters`), et `android:largeHeap="true"` lui est conseillé. Le code est sous [AGPL-3.0 with the homr app permission](../LICENSE_EXCEPTION.md) : lire ses conditions avant de distribuer quoi que ce soit.
+
+Jusqu'à la 1.0.0, le module était une application à installer à part ; l'étiquette `v1.0.0` la garde.
+
+## Télécharger les réseaux
+
+Trop lourds pour l'application, ils se téléchargent une fois (environ 127 Mo) :
+
+```kotlin
+val download = ScanData.download(context)
+if (!download.isReady) download.run({ /* lancer une exception pour arrêter */ }) { received -> show(received, ScanData.bytes) }
+```
+
+`run` occupe le fil qui l'appelle. Il reprend ce qui était commencé, vérifie l'empreinte SHA-256 de chaque fichier, et lance `ScanDownloadException` s'il n'y arrive pas. `ScanData.delete(context)` libère la place.
+
+L'adresse est publique, sans compte ni chiffrement : `ScanData.ADDRESS`, soit l'étiquette `donnees-1` de ce dépôt.
 
 ## Se relier
 
-Dans le manifeste de l'application :
-
-```xml
-<queries>
-    <intent>
-        <action android:name="com.clowerstudio.arpeoscan.action.READ" />
-    </intent>
-</queries>
-```
-
-Le service est `com.clowerstudio.arpeoscan.ScanService`, dans le paquet `com.clowerstudio.arpeoscan` (`com.clowerstudio.arpeoscan.dev` pour une version de développement). Sa méta-donnée `com.clowerstudio.arpeoscan.protocol` donne la version de ce protocole : **1**.
-
 ```kotlin
-val intent = Intent("com.clowerstudio.arpeoscan.action.READ")
-    .setClassName("com.clowerstudio.arpeoscan", "com.clowerstudio.arpeoscan.ScanService")
-bindService(intent, connection, Context.BIND_AUTO_CREATE or Context.BIND_IMPORTANT)
+bindService(Intent(context, ScanService::class.java), connection, Context.BIND_AUTO_CREATE or Context.BIND_IMPORTANT)
 ```
 
-Le module travaille tant qu'une application est reliée. Lire une page prend de quelques secondes à une minute : relier le module depuis un service au premier plan évite qu'Android ne l'arrête.
+Le service vit dans son propre processus, `:scan` : s'il manque de mémoire, l'application continue. Lire une page prend de quelques secondes à une minute : s'y relier depuis un service au premier plan évite qu'Android ne l'arrête.
 
 ## Demander
 
@@ -40,8 +55,6 @@ Dans `data` :
 - `pages` : liste de `ParcelFileDescriptor` ouverts en lecture, un par image (JPEG, PNG, WebP) ;
 - `result` : liste d'un seul `ParcelFileDescriptor` ouvert en écriture sur un fichier vide, où le module écrit son résultat en JSON (UTF-8) ;
 - `evenWithStaves` (booléen, pour `READ_TEXT`) : lire le texte même si la page montre une portée.
-
-Des descripteurs de fichiers plutôt que des adresses : le module n'a besoin d'aucun droit sur les fichiers de l'application.
 
 ## Recevoir
 

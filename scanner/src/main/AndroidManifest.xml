@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Pour ScanData, qui télécharge les réseaux. Les images, elles, ne quittent pas le téléphone. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application>
+        <!-- Dans un processus à part : s'il manque de mémoire, l'application, elle, continue. Voir docs/PROTOCOLE.md -->
+        <service
+            android:name=".ScanService"
+            android:exported="false"
+            android:process=":scan" />
+
+        <!-- Les statistiques d'usage d'ONNX Runtime : il n'y en a pas ici -->
+        <provider
+            android:name="ai.onnxruntime.TelemetryInitializer"
+            android:authorities="${applicationId}.onnxruntime_telemetry_initializer"
+            tools:node="remove" />
+    </application>
+</manifest>

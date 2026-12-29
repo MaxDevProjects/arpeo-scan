@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "arpeo-scan"
-include(":engine", ":app")
+include(":engine", ":scanner")

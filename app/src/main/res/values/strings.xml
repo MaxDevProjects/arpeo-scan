@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">Arpéo Scan</string>
-    <string name="app_description">Le module qui lit les partitions photographiées pour Arpéo. Il travaille sur le téléphone, sans Internet et sans aucune autorisation. Logiciel libre, sous licence AGPL-3.0.</string>
-</resources>
