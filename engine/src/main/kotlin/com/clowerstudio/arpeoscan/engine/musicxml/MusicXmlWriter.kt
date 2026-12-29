@@ -1,3 +1,8 @@
+// Port en Kotlin de homr/music_xml/writer.py, homr/music_xml_generator.py (https://github.com/liebharc/homr, commit 36cd065)
+// Copyright (C) les contributeurs de homr
+// Modifié depuis le 24 décembre 2026 par MaxDevProjects : traduit de Python en Kotlin et adapté à Android
+// AGPL-3.0 with the homr app permission, voir LICENSE et LICENSE_EXCEPTION.md
+
 package com.clowerstudio.arpeoscan.engine.musicxml
 
 import com.clowerstudio.arpeoscan.engine.EncodedSymbol

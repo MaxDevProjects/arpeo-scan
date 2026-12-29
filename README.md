@@ -8,7 +8,7 @@ Le module qui lit les partitions photographiées pour l'application **Arpéo**. 
 
 Tout se passe sur le téléphone. Le module ne demande **aucune autorisation** : il n'a pas accès à Internet, ni aux fichiers du téléphone, et ne voit que les images qu'on lui confie.
 
-C'est un logiciel libre, sous licence [AGPL-3.0](LICENSE). Toute application peut s'en servir : [docs/PROTOCOLE.md](docs/PROTOCOLE.md) décrit les messages à échanger.
+C'est un logiciel libre, sous licence [AGPL-3.0](LICENSE) avec la [« homr app permission »](LICENSE_EXCEPTION.md). Toute application peut s'en servir : [docs/PROTOCOLE.md](docs/PROTOCOLE.md) décrit les messages à échanger.
 
 ## Installer
 
@@ -72,9 +72,18 @@ Arpéo ne confie ses images qu'à un module signé avec la même clé qu'elle.
 
 ## Licences
 
-Le code est distribué sous licence [AGPL-3.0](LICENSE), comme homr dont il dérive.
+Uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0.
 
-- Uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0.
-- homr model weights by the homr contributors, https://github.com/liebharc/homr, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Modification : poids rangés sur 16 bits ; les réseaux modifiés, dans l'APK, restent sous la même licence.
-- Réseaux de lecture du texte PP-OCRv6, par PaddleOCR (Baidu), convertis par RapidOCR (Apache-2.0), poids rangés sur 16 bits.
-- [OpenCV](https://opencv.org) (Apache-2.0), [ONNX Runtime](https://onnxruntime.ai) (MIT).
+**Code : AGPL-3.0 with the homr app permission.** Voir [LICENSE](LICENSE) et [LICENSE_EXCEPTION.md](LICENSE_EXCEPTION.md), copié de homr sans changement. Le moteur est un portage en Kotlin du dossier `homr/` de homr, à partir du commit [`36cd065`](https://github.com/liebharc/homr/tree/36cd065), modifié depuis le 24 décembre 2026 ; chaque fichier porté le dit en tête. Nos ajouts sont distribués sous la même licence et la même permission. Le tout est fourni sans aucune garantie.
+
+homr s'appuie lui-même sur [oemer](https://github.com/BreezeWhite/oemer) (MIT) et [Polyphonic-TrOMR](https://github.com/NetEase/Polyphonic-TrOMR) (Apache-2.0).
+
+**Modèles de lecture des partitions** : homr model weights by the homr contributors, https://github.com/liebharc/homr, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (voir [LICENSE_WEIGHTS.md](LICENSE_WEIGHTS.md)). Modification : poids rangés sur 16 bits au lieu de 32 ; les modèles modifiés, dans l'APK, restent sous la même licence. Données d'entraînement déclarées par homr : DeepScoresV2 (CC BY 4.0), OpenScore Lieder et StringQuartets (CC0), GrandStaff, PDMX (CC BY 4.0), homr-photo-pages par slobaspeed (CC BY-SA 4.0).
+
+**Modèles de lecture du texte** : PP-OCRv6, par PaddleOCR (Baidu), convertis par [RapidOCR](https://github.com/RapidAI/RapidOCR), Apache-2.0. Modification : poids rangés sur 16 bits.
+
+**Modèle de lecture des tablatures** : le nôtre, entraîné avec `tools/tablature`, sous la même licence que le code.
+
+**Bibliothèques** : [OpenCV](https://opencv.org) (Apache-2.0), [ONNX Runtime](https://onnxruntime.ai) (MIT).
+
+Le texte des licences de ces projets est dans [third_party](third_party).
