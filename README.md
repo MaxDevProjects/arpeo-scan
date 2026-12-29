@@ -49,7 +49,7 @@ Il faut un JDK 17 ou plus et le SDK Android (`ANDROID_HOME`).
 ./gradlew :engine:readScore --args="page1.jpg page2.jpg sortie.musicxml"   # lire des images sur l'ordinateur
 ```
 
-Les réseaux de neurones (environ 205 Mo) ne sont pas dans le dépôt : la première compilation les télécharge depuis les versions publiées de homr et de [RapidOCR](https://github.com/RapidAI/RapidOCR) et vérifie leur empreinte SHA-256. Elle range ensuite leurs poids sur 16 bits au lieu de 32 (`buildSrc/…/HalfPrecision.kt`), ce qui les allège de moitié. Sur 42 essais, soit plusieurs milliers de notes, la lecture est aussi bonne : une note de mieux, une de moins.
+Les réseaux d'origine (environ 205 Mo) ne sont pas dans le dépôt : `./gradlew shrinkModels` et les tests du moteur les téléchargent depuis les versions publiées de homr et de [RapidOCR](https://github.com/RapidAI/RapidOCR) et vérifient leur empreinte SHA-256, puis rangent leurs poids sur 16 bits au lieu de 32 (`buildSrc/…/HalfPrecision.kt`), ce qui les allège de moitié. Sur 42 essais, soit plusieurs milliers de notes, la lecture est aussi bonne : une note de mieux, une de moins.
 
 Les tests emploient OpenCV pour ordinateur, sous Linux x86-64 ; il faut le paquet `libgtk2.0-0` (ou `libgtk2.0-0t64`).
 
@@ -57,7 +57,7 @@ Les tests emploient OpenCV pour ordinateur, sous Linux x86-64 ; il faut le paque
 
 Chaque version d'Arp'n'go distribuée correspond à une étiquette de ce dépôt, qui contient tout le code du module et ses scripts de compilation : la 2.29.0 emploie `v2.0.0`.
 
-Les réseaux allégés que l'application télécharge (`build/models`, faits par `./gradlew shrinkModels`) sont sous l'étiquette `donnees-1`, à part du code pour ne pas l'alourdir. Un nouveau jeu demande une nouvelle étiquette, et de nouvelles tailles et empreintes dans `ScanData.kt`.
+Les réseaux allégés que l'application télécharge (`build/models`, faits par `./gradlew shrinkModels`) sont dans [donnees](donnees). Pour en changer : pousser les nouveaux, puis mettre dans `ScanData.kt` ce commit, leurs tailles et leurs empreintes.
 
 ## Licences
 
@@ -67,7 +67,7 @@ Uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0.
 
 homr s'appuie lui-même sur [oemer](https://github.com/BreezeWhite/oemer) (MIT) et [Polyphonic-TrOMR](https://github.com/NetEase/Polyphonic-TrOMR) (Apache-2.0).
 
-**Modèles de lecture des partitions** : homr model weights by the homr contributors, https://github.com/liebharc/homr, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (voir [LICENSE_WEIGHTS.md](LICENSE_WEIGHTS.md)). Modification : poids rangés sur 16 bits au lieu de 32 ; les modèles modifiés, sous l'étiquette `donnees-1`, restent sous la même licence. Données d'entraînement déclarées par homr : DeepScoresV2 (CC BY 4.0), OpenScore Lieder et StringQuartets (CC0), GrandStaff, PDMX (CC BY 4.0), homr-photo-pages par slobaspeed (CC BY-SA 4.0).
+**Modèles de lecture des partitions** : homr model weights by the homr contributors, https://github.com/liebharc/homr, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (voir [LICENSE_WEIGHTS.md](LICENSE_WEIGHTS.md)). Modification : poids rangés sur 16 bits au lieu de 32 ; les modèles modifiés, dans [donnees](donnees), restent sous la même licence. Données d'entraînement déclarées par homr : DeepScoresV2 (CC BY 4.0), OpenScore Lieder et StringQuartets (CC0), GrandStaff, PDMX (CC BY 4.0), homr-photo-pages par slobaspeed (CC BY-SA 4.0).
 
 **Modèles de lecture du texte** : PP-OCRv6, par PaddleOCR (Baidu), convertis par [RapidOCR](https://github.com/RapidAI/RapidOCR), Apache-2.0. Modification : poids rangés sur 16 bits.
 

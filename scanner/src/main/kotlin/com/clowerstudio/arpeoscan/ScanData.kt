@@ -11,9 +11,9 @@ class ScanFile(val name: String, val bytes: Long, val sha256: String)
  * L'adresse est publique, sans compte ni chiffrement. Leur licence est dans LICENSE_WEIGHTS.md.
  */
 object ScanData {
-    /** L'étiquette du dépôt où sont ces fichiers. En changer à chaque nouveau jeu de réseaux, sans toucher à l'ancienne. */
-    const val VERSION = "donnees-1"
-    const val ADDRESS = "https://raw.githubusercontent.com/MaxDevProjects/arpeo-scan/$VERSION/"
+    /** Le commit de ce dépôt où prendre le dossier « donnees » : ce qu'une version de l'application télécharge ne change jamais. */
+    private const val COMMIT = "771035f4e1e15a0ed80607b744d5c8ff9f59816d"
+    const val ADDRESS = "https://raw.githubusercontent.com/MaxDevProjects/arpeo-scan/$COMMIT/donnees/"
 
     val files = listOf(
         ScanFile("segmentation.onnx", 28684285, "39b25346989149e3290b3e850ced82b2b89c43d7cd7397ae358a2b18d2a49bfb"),

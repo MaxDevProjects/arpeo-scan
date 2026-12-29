@@ -29,7 +29,7 @@ if (!download.isReady) download.run({ /* lancer une exception pour arrêter */ }
 
 `run` occupe le fil qui l'appelle. Il reprend ce qui était commencé, vérifie l'empreinte SHA-256 de chaque fichier, et lance `ScanDownloadException` s'il n'y arrive pas. `ScanData.delete(context)` libère la place.
 
-L'adresse est publique, sans compte ni chiffrement : `ScanData.ADDRESS`, soit l'étiquette `donnees-1` de ce dépôt.
+L'adresse est publique, sans compte ni chiffrement : `ScanData.ADDRESS`, soit le dossier [donnees](../donnees) de ce dépôt.
 
 ## Se relier
 
